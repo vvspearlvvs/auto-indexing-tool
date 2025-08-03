@@ -1,92 +1,142 @@
-이 프로젝트는 [`EasyNext`](https://github.com/easynext/easynext)를 사용해 생성된 [Next.js](https://nextjs.org) 프로젝트입니다.
+# Google Indexing API 도구
 
-## Getting Started
+엑셀 파일의 URL들을 Google 검색에 자동으로 인덱싱 요청하는 웹 애플리케이션입니다.
 
-개발 서버를 실행합니다.<br/>
-환경에 따른 명령어를 사용해주세요.
+## 🚀 주요 기능
+
+- **엑셀 파일 업로드**: A열에 있는 URL들을 자동으로 추출
+- **Google Indexing API 연동**: URL들을 Google 검색에 인덱싱 요청
+- **실시간 결과 확인**: 성공/실패 URL 목록과 통계 제공
+- **사용자 친화적 UI**: 직관적인 웹 인터페이스
+
+## 📋 사용법
+
+### 1. Google 서비스 계정 설정
+
+1. [Google Cloud Console](https://console.cloud.google.com/)에 접속
+2. 새 프로젝트 생성 또는 기존 프로젝트 선택
+3. **Indexing API** 활성화
+4. **서비스 계정** 생성
+5. 서비스 계정에 **Indexing API 권한** 부여
+6. **서비스 계정 키 JSON 파일** 다운로드
+   - **중요**: OAuth 2.0 클라이언트 ID는 지원하지 않습니다
+   - 서비스 계정 키(Service Account Key) 형식만 사용 가능
+
+### 2. 엑셀 파일 준비
+
+- A열에 인덱싱할 URL들을 입력
+- 첫 번째 행(A1)은 헤더로 사용 (무시됨)
+- A2부터 URL 목록 시작
+
+예시:
+```
+A1: URL (헤더)
+A2: https://example.com/page1
+A3: https://example.com/page2
+A4: https://example.com/page3
+```
+
+### 3. 웹 애플리케이션 사용
+
+1. 개발 서버 실행: `npm run dev`
+2. 브라우저에서 `http://localhost:3000` 접속
+3. 엑셀 파일 업로드
+4. 서비스 계정 JSON 파일 업로드
+5. "인덱싱 요청 시작" 버튼 클릭
+6. 실시간 진행상황 확인
+7. 최종 결과 확인
+
+## 🛠️ 기술 스택
+
+- **Frontend**: Next.js 15, React 19, TypeScript
+- **UI**: shadcn/ui, Tailwind CSS
+- **API**: Google Indexing API v3
+- **파일 처리**: xlsx, googleapis
+
+## 📦 설치 및 실행
 
 ```bash
+# 의존성 설치
+npm install
+
+# 개발 서버 실행
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# 프로덕션 빌드
+npm run build
+
+# 프로덕션 서버 실행
+npm start
 ```
 
-브라우저에서 [http://localhost:3000](http://localhost:3000)을 열어 결과를 확인할 수 있습니다.
+## 🔧 환경 설정
 
-`app/page.tsx` 파일을 수정하여 페이지를 편집할 수 있습니다. 파일을 수정하면 자동으로 페이지가 업데이트됩니다.
+### Google Cloud Console 설정
 
-## 기본 포함 라이브러리
+1. **Indexing API 활성화**:
+   - Google Cloud Console → API 및 서비스 → 라이브러리
+   - "Indexing API" 검색 후 활성화
 
-- [Next.js](https://nextjs.org)
-- [React](https://react.dev)
-- [Tailwind CSS](https://tailwindcss.com)
-- [TypeScript](https://www.typescriptlang.org)
-- [ESLint](https://eslint.org)
-- [Prettier](https://prettier.io)
-- [Shadcn UI](https://ui.shadcn.com)
-- [Lucide Icon](https://lucide.dev)
-- [date-fns](https://date-fns.org)
-- [react-use](https://github.com/streamich/react-use)
-- [es-toolkit](https://github.com/toss/es-toolkit)
-- [Zod](https://zod.dev)
-- [React Query](https://tanstack.com/query/latest)
-- [React Hook Form](https://react-hook-form.com)
-- [TS Pattern](https://github.com/gvergnaud/ts-pattern)
+2. **서비스 계정 생성**:
+   - IAM 및 관리 → 서비스 계정
+   - 새 서비스 계정 생성
+   - 역할: "Indexing API 사용자" 추가
 
-## 사용 가능한 명령어
+3. **키 생성**:
+   - 서비스 계정 → 키 → 새 키 만들기
+   - JSON 형식으로 다운로드
 
-한글버전 사용
+### 권한 설정
 
-```sh
-easynext lang ko
+서비스 계정에 다음 권한이 필요합니다:
+- `https://www.googleapis.com/auth/indexing`
+
+## 📊 API 응답 형식
+
+```json
+{
+  "message": "인덱싱 요청이 완료되었습니다.",
+  "totalUrls": 10,
+  "successCount": 8,
+  "failedCount": 2,
+  "successUrls": ["https://example.com/1", "https://example.com/2"],
+  "failedUrls": ["https://example.com/3", "https://example.com/4"]
+}
 ```
 
-최신버전으로 업데이트
+## ⚠️ 주의사항
 
-```sh
-npm i -g @easynext/cli@latest
-# or
-yarn add -g @easynext/cli@latest
-# or
-pnpm add -g @easynext/cli@latest
-```
+- **Rate Limit**: Google Indexing API는 요청 간 100ms 대기 시간을 적용합니다
+- **URL 형식**: 완전한 URL (https:// 포함)을 사용해야 합니다
+- **권한**: 서비스 계정이 해당 도메인에 대한 권한이 있어야 합니다
+- **일일 한도**: Google Indexing API는 일일 요청 한도가 있습니다
+- **서비스 계정 키**: OAuth 2.0 클라이언트 ID는 지원하지 않습니다
+- **필수 필드**: client_email과 private_key 필드가 포함된 서비스 계정 키만 사용 가능
 
-Supabase 설정
+## 🐛 문제 해결
 
-```sh
-easynext supabase
-```
+### 일반적인 오류
 
-Next-Auth 설정
+1. **"OAuth 2.0 클라이언트 ID 형식은 지원하지 않습니다"**
+   - 서비스 계정 키 JSON 파일을 사용해야 합니다
+   - Google Cloud Console → IAM 및 관리 → 서비스 계정 → 키 → 새 키 만들기 → JSON
 
-```sh
-easynext auth
+2. **"서비스 계정 키 형식이 올바르지 않습니다"**
+   - client_email과 private_key 필드가 포함된 파일인지 확인
+   - JSON 파일 형식이 올바른지 확인
 
-# ID,PW 로그인
-easynext auth idpw
-# 카카오 로그인
-easynext auth kakao
-```
+3. **"엑셀 파일에서 URL을 찾을 수 없습니다"**
+   - A열에 URL이 있는지 확인
+   - 첫 번째 행이 헤더인지 확인
 
-유용한 서비스 연동
+4. **"권한 오류"**
+   - 서비스 계정에 Indexing API 권한이 있는지 확인
+   - 도메인 소유권 확인
 
-```sh
-# Google Analytics
-easynext gtag
+## 📝 라이선스
 
-# Microsoft Clarity
-easynext clarity
+MIT License
 
-# ChannelIO
-easynext channelio
+## 🤝 기여
 
-# Sentry
-easynext sentry
-
-# Google Adsense
-easynext adsense
-```
+버그 리포트나 기능 제안은 이슈를 통해 해주세요.
