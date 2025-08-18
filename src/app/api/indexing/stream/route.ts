@@ -163,19 +163,46 @@ async function requestIndexingWithProgress(urlList: string[], serviceAccountKey:
 // 엑셀 파일에서 URL 리스트 추출
 function getUrlListFromExcel(buffer: Buffer) {
   const workbook = xlsx.read(buffer, { type: 'buffer' });
-  const sheetName = workbook.SheetNames[0];
-  const sheet = workbook.Sheets[sheetName];
-
+  
+  // '테이블' 시트 찾기
+  const targetSheetName = '테이블';
+  if (!workbook.SheetNames.includes(targetSheetName)) {
+    throw new Error(`'${targetSheetName}' 시트를 찾을 수 없습니다. 사용 가능한 시트: ${workbook.SheetNames.join(', ')}`);
+  }
+  
+  const sheet = workbook.Sheets[targetSheetName];
   const urlList: string[] = [];
+  
+  // 첫 번째 행에서 'URL' 컬럼의 위치 찾기
   const range = xlsx.utils.decode_range(sheet["!ref"]);
-
-  for (let row = 1; row <= range.e.r; row++) {
-    const cellAddress = xlsx.utils.encode_cell({ c: 0, r: row });
+  let urlColumnIndex = -1;
+  
+  // 헤더 행(A1부터)에서 'URL' 컬럼 찾기
+  for (let col = 0; col <= range.e.c; col++) {
+    const cellAddress = xlsx.utils.encode_cell({ c: col, r: 0 });
     const cell = sheet[cellAddress];
-    if (cell && cell.v) {
-      urlList.push(cell.v);
+    if (cell && cell.v === 'URL') {
+      urlColumnIndex = col;
+      break;
     }
   }
+  
+  if (urlColumnIndex === -1) {
+    throw new Error(`'URL' 컬럼을 찾을 수 없습니다. 헤더에 'URL' 컬럼이 있는지 확인해주세요.`);
+  }
+  
+  // URL 컬럼에서 데이터 추출 (두 번째 행부터)
+  for (let row = 1; row <= range.e.r; row++) {
+    const cellAddress = xlsx.utils.encode_cell({ c: urlColumnIndex, r: row });
+    const cell = sheet[cellAddress];
+    if (cell && cell.v && typeof cell.v === 'string') {
+      // URL 형식 검증 (https:// 또는 http://로 시작하는지 확인)
+      if (cell.v.startsWith('http://') || cell.v.startsWith('https://')) {
+        urlList.push(cell.v);
+      }
+    }
+  }
+  
   return urlList;
 }
 

@@ -224,7 +224,7 @@ export default function Home() {
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Google Indexing 자동화 도구
+            Search Console Indexing 자동화 도구
           </h1>
           <p className="text-gray-600">
             엑셀 파일의 URL들을 Google 검색에 자동으로 인덱싱 요청합니다
@@ -239,25 +239,73 @@ export default function Home() {
                 <Settings className="w-5 h-5" />
                 설정
               </CardTitle>
-              <CardDescription>
-                엑셀 파일과 Google 서비스 계정 정보를 입력하세요
-              </CardDescription>
+            
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* 파일 업로드 */}
                 <div className="space-y-2">
-                  <Label htmlFor="file">엑셀 파일 (.xlsx)</Label>
                   <div className="flex items-center gap-2">
-                    <Input
-                      id="file"
-                      type="file"
-                      accept=".xlsx"
-                      onChange={handleFileChange}
-                      className="flex-1"
-                    />
-                    <FileSpreadsheet className="w-5 h-5 text-gray-400" />
+                    <Label htmlFor="file">인덱싱 URL 엑셀 파일(.xlsx)</Label>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <button type="button" className="text-blue-600 hover:text-blue-800">
+                          <HelpCircle className="w-4 h-4" />
+                        </button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-md">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <FileSpreadsheet className="w-5 h-5 text-blue-500" />
+                            엑셀 파일 형식 가이드
+                          </DialogTitle>
+                          <DialogDescription>
+                            올바른 엑셀 파일 구조와 형식을 안내합니다.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4 text-sm">
+                          <div>
+                            <h4 className="font-semibold text-green-600 mb-2">✅ 필수 요구사항</h4>
+                            <ul className="space-y-1 text-gray-600">
+                              <li>• <strong>시트명</strong>: <code className="bg-gray-100 px-1 rounded">테이블</code> 시트가 있어야 함</li>
+                              <li>• <strong>컬럼명</strong>: 첫 번째 행에 <code className="bg-gray-100 px-1 rounded">URL</code> 컬럼명 입력</li>
+                              <li>• <strong>데이터 위치</strong>: 두 번째 행부터 URL 목록 시작</li>
+                              <li>• <strong>파일 형식</strong>: .xlsx 확장자</li>
+                            </ul>
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-blue-600 mb-2">📋 예시 구조</h4>
+                            <div className="bg-gray-50 p-3 rounded-lg text-xs">
+                              <p className="font-mono text-gray-700">
+                                시트1: 차트<br/>
+                                시트2: <strong>테이블</strong> ← 이 시트에서 URL 추출<br/>
+                                시트3: 메타데이터<br/><br/>
+                                <strong>테이블 시트 내용:</strong><br/>
+                                행1: URL | 최종크롤링 | 기타데이터...<br/>
+                                행2: https://example.com/1 | 2024-01-01 | ...<br/>
+                                행3: https://example.com/2 | 2024-01-02 | ...
+                              </p>
+                            </div>
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-orange-600 mb-2">⚠️ 주의사항</h4>
+                            <ul className="space-y-1 text-gray-600">
+                              <li>• URL은 <code className="bg-gray-100 px-1 rounded">https://</code> 또는 <code className="bg-gray-100 px-1 rounded">http://</code>로 시작해야 함</li>
+                              <li>• 첫 번째 행은 반드시 헤더로 사용</li>
+                              <li>• 빈 행이나 잘못된 URL은 자동으로 제외됨</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
                   </div>
+                  <Input
+                    id="file"
+                    type="file"
+                    accept=".xlsx"
+                    onChange={handleFileChange}
+                    className="w-full"
+                  />
                   {file && (
                     <p className="text-sm text-green-600 flex items-center gap-1">
                       <CheckCircle className="w-4 h-4" />
@@ -293,6 +341,7 @@ export default function Home() {
                                  <li>• Google Cloud Console → IAM 및 관리 → 서비스 계정</li>
                                  <li>• 서비스 계정 선택 → 키 → 새 키 만들기 → JSON</li>
                                  <li>• client_email과 private_key 필드 포함</li>
+                                 <li>• type:"service_account" 필드 포함</li>
                                </ul>
                              </div>
                              <div>
@@ -312,16 +361,13 @@ export default function Home() {
                          </DialogContent>
                        </Dialog>
                      </div>
-                     <div className="flex items-center gap-2">
-                       <Input
-                         id="serviceAccountFile"
-                         type="file"
-                         accept=".json"
-                         onChange={handleServiceAccountFileChange}
-                         className="flex-1"
-                       />
-                       <Settings className="w-5 h-5 text-gray-400" />
-                     </div>
+                     <Input
+                       id="serviceAccountFile"
+                       type="file"
+                       accept=".json"
+                       onChange={handleServiceAccountFileChange}
+                       className="w-full"
+                     />
                      {serviceAccountFile && (
                        <p className="text-sm text-green-600 flex items-center gap-1">
                          <CheckCircle className="w-4 h-4" />
@@ -472,28 +518,97 @@ export default function Home() {
         {/* 사용법 안내 */}
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle>사용법</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              사용법 및 가이드
+              <a 
+                href="https://pearlluck.tistory.com/910" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800 transition-colors"
+                title="상세 가이드 보기"
+              >
+                <HelpCircle className="w-5 h-5" />
+              </a>
+            </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2">
-                             <div>
-                 <h4 className="font-semibold mb-2">1. Google 서비스 계정 설정</h4>
-                 <ul className="text-sm text-gray-600 space-y-1">
-                   <li>• Google Cloud Console에서 서비스 계정 생성</li>
-                   <li>• Indexing API 활성화</li>
-                   <li>• 서비스 계정 키 JSON 파일 다운로드</li>
-                   <li>• OAuth 2.0 클라이언트 ID는 지원하지 않음</li>
-                   <li>• client_email과 private_key 필드가 포함된 파일 필요</li>
-                   <li>• 도움말 버튼(?)을 클릭하여 상세한 설정 방법 확인</li>
-                 </ul>
-               </div>
+          <CardContent className="space-y-6">
+            {/* 주요 기능 */}
+            <div>
+              <h4 className="font-semibold text-green-600 mb-3 text-lg">🚀 주요 기능</h4>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>엑셀 파일 업로드</strong>: 테이블 시트의 URL 컬럼에서 자동 추출</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>Google Indexing API 연동</strong>: URL들을 Google 검색에 인덱싱 요청</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>실시간 진행상황</strong>: 성공/실패 URL 목록과 통계 제공</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>자동화된 처리</strong>: Rate Limit을 고려한 자동 대기 시간</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 사용 순서 */}
+            <div>
+              <h4 className="font-semibold text-blue-600 mb-3 text-lg">📋 준비 사항</h4>
+              <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h4 className="font-semibold mb-2">2. 엑셀 파일 준비</h4>
-                <ul className="text-sm text-gray-600 space-y-1">
-                  <li>• A열에 인덱싱할 URL들을 입력</li>
-                  <li>• 첫 번째 행은 헤더로 사용 (A1은 무시)</li>
-                  <li>• A2부터 URL 목록 시작</li>
-                </ul>
+                  <h5 className="font-semibold mb-2">1. 인덱싱 URL 엑셀 파일 준비</h5>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 인덱싱 하고 싶은 URL 목록 추출</li>
+                    <li>• Search Console → 내보내기 → 엑셀 다운로드</li>
+                    <li>• 두번째 시트'테이블'에서 'URL'컬럼 값 추출</li>
+                    <li>• 최대 200개 URL 업로드 가능</li>
+                  </ul>
+                </div>
+                <div>
+                  <h5 className="font-semibold mb-2">2. 서비스 계정 JSON 파일 준비</h5>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• Google Cloud Console에서 서비스 계정 생성</li>
+                    <li>• Indexing API 활성화</li>
+                    <li>• 서비스 계정 키 JSON 파일 다운로드</li>
+                    <li>• Google Search Console에 서비스계정 권한 추가</li>
+                  </ul>
+                </div>
+
+              </div>
+            </div>
+
+            {/* 중요 사항 */}
+            <div>
+              <h4 className="font-semibold text-orange-600 mb-3 text-lg">⚠️ 중요 사항</h4>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>서비스 계정 키만 지원</strong>: OAuth 2.0 클라이언트 ID는 사용 불가</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>도메인 권한 필요</strong>: 서비스 계정이 해당 도메인에 대한 권한이 있어야 함</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>Rate Limit</strong>: Google API 요청 간 100ms 대기 시간 적용</span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-gray-600"><strong>일일 한도</strong>: Google Indexing API의 일일 요청 한도 200회 </span>
+                  </div>
+                </div>
               </div>
             </div>
           </CardContent>
